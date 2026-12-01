@@ -35,3 +35,7 @@ Media data is supplied through a Proxmox host bind mount. The media data and the
 ## Operational integrations
 
 Internal and public Jellyfin access are described in the [publication case study](../../08-case-studies/service-publication.md). Wazuh Agent is recorded on this guest. The [control matrix](../../03-security/controls-matrix.md) and [Docker inventory](../../03-security/docker-networking.md) retain the separate host and Docker filtering contexts.
+
+## Service filtering
+
+Current input, forward, and output policies are DROP with explicit workload permissions. Docker services use static addresses retaining their earlier dynamic values. Docker userland proxy is disabled; restored NAT rules deliver published traffic through the service-specific forwarding policy. [Docker hardening](../../03-security/docker-networking.md) · [Control matrix](../../03-security/controls-matrix.md).

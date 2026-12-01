@@ -82,9 +82,9 @@ Nextcloud, Stirling-PDF, Grafana, UrBackup, and administrative interfaces have t
 
 ## F — Representative Packet Flow — Docker Port Publication
 
-The recorded CT104 example publishes the Jellyfin service through DNAT. That path enters the host network namespace, is translated toward the container, traverses forwarding policy, and crosses the Docker bridge. Return translation restores the published endpoint.
+The current Docker design publishes services through restored NAT rules with docker-proxy disabled. That path enters the host namespace, is translated toward a static container destination, traverses forward DROP with explicit service permissions, and crosses the Docker bridge. Return translation restores the published endpoint.
 
-A userland-proxy path can terminate a local host socket and originate another connection. A direct connection between members of one Docker bridge uses container addressing and bridge connectivity. These are separate delivery modes. [Docker publication behavior](https://docs.docker.com/engine/network/firewall-iptables/).
+The disabled userland-proxy mode would use a local host socket and a second connection. Direct communication within one Docker bridge has a separate path. These distinctions explain why local INPUT permissions alone do not define the current published-service forwarding policy. [Docker publication behavior](https://docs.docker.com/engine/network/firewall-iptables/).
 
 Five Docker hosts are represented in the [deployment inventory](../03-security/docker-networking.md). CT104's chain names and forwarding observations apply to its recorded configuration.
 

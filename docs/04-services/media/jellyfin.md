@@ -34,6 +34,10 @@ The public access path allows authorized users to reach Jellyfin without install
 
 The exact tunnel ingress selection remains Not verified. The public hostname is documented as a Cloudflare Tunnel publication.
 
+## Service-by-service filtering
+
+I manually filtered Jellyfin and each companion service: Sonarr, Radarr, Bazarr, Prowlarr, qBittorrent, and FlareSolverr. Each Docker service has a static address retaining its former dynamic value. Restored NAT publication and explicit destination/port rules operate under forward DROP, with DROP also on host input and output. [Docker security design](../../03-security/docker-networking.md).
+
 ## Security and persistence
 
 Fail2Ban and Wazuh Agent are recorded active on ct-app-jellyfin. Host nftables, Docker publication, and routed zone policy have separate scopes. The media bind mount and the backup volume share a physical storage dependency.

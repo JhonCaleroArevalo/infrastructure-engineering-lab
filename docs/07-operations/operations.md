@@ -35,6 +35,8 @@ I confirmed that ssh.service and ssh.socket are inactive and their port 22 liste
 
 | Activity | Operating purpose | Current record |
 |---|---|---|
+| Docker service policy | Restrict published workloads individually | Static container IPs, NAT publication, forward DROP and required ports only |
+| Proxy access lists | Authorize HTTPS requests by source and destination host | Specific VPN client denials before authorized subnet groups |
 | VPN policy | Authorize individual clients and destination services | Dedicated VLAN, original sources, least-privilege PF/nftables |
 | DNS policy | Admit authorized resolver clients | Host-address permissions on native Pi-hole LXC |
 | Administrative authentication | Centralize Linux server access | Teleport MFA with Google Authenticator |

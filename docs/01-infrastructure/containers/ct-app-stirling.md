@@ -33,4 +33,8 @@ The root filesystem uses application storage. Application persistence and any ba
 
 ## Operational integrations
 
-The internal proxy selects the PDF application's HTTP upstream, with PF authorizing the cross-zone relationship. The additional recorded output chain has a separate processing scope from the guest's inet filter policies. See [proxy access](../../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix), [Docker networking](../../03-security/docker-networking.md), and [control coverage](../../03-security/controls-matrix.md).
+The internal proxy selects the PDF application's HTTP upstream, with PF authorizing the cross-zone relationship. The current filter policies are DROP with explicit service permissions. See [proxy access](../../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix), [Docker networking](../../03-security/docker-networking.md), and [control coverage](../../03-security/controls-matrix.md).
+
+## Service filtering
+
+Current input, forward, and output policies are DROP with explicit workload permissions. Docker services use static addresses retaining their earlier dynamic values. Docker userland proxy is disabled; restored NAT rules deliver published traffic through the service-specific forwarding policy. [Docker hardening](../../03-security/docker-networking.md) · [Control matrix](../../03-security/controls-matrix.md).

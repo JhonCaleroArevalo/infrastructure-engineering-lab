@@ -16,10 +16,10 @@ The example selects `stream.andhomelab.duckdns.org`. The recorded local DNS dest
 2. Pi-hole returns the local proxy destination.
 3. The client selects its route to NPM-local. A same-segment client can switch locally. A client in another subnet uses its configured gateway. A VPN client additionally uses its tunnel routes and vm-infra-wireguard forwarding.
 4. Any crossed pfSense boundary evaluates the relevant ingress policy and state. Receiver-side rules and Docker publication apply at the proxy guest.
-5. NPM-local receives the client connection and selects the requested host. Its recorded entry carries a Let's Encrypt certificate label.
+5. NPM-local selects the requested host and evaluates its assigned source-address access list. A denied client request stops here. The proxy's HTTPS entry has its own TLS certificate.
 6. TLS terminates on the client-facing proxy connection. The configured upstream uses HTTP toward Jellyfin's service port.
 7. The upstream crosses from Internal services to Applications through pfSense, where the recorded proxy-to-media authorization applies.
-8. ct-app-jellyfin processes the published Docker endpoint and delivers the request to Jellyfin.
+8. ct-app-jellyfin processes restored NAT publication and its explicit forward-chain permission for Jellyfin's static container destination and service port.
 9. The application reply returns through its network/translation state to the proxy. NPM-local sends the response through the independent client TLS connection.
 
 ```mermaid
@@ -33,7 +33,7 @@ sequenceDiagram
     D-->>C: Internal proxy destination
     Note over C,N: Client route and applicable policy boundaries
     C->>N: Client TLS connection
-    N->>N: Host selection and TLS termination
+    N->>N: TLS, host selection, and source ACL
     N->>P: Separate HTTP upstream connection
     P->>J: Recorded cross-zone media permission
     J-->>N: Upstream response through return state

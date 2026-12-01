@@ -35,3 +35,7 @@ The root filesystem uses application storage. Proxy configuration and certificat
 ## Operational integrations
 
 Pi-hole records direct configured clients to the internal proxy. Cross-zone upstreams use pfSense routing and policy. Wazuh Agent is recorded on this guest. See [DNS](../../04-services/dns-pihole.md), [connectivity](../../02-networking/connectivity-matrix.md), and [host controls](../../03-security/controls-matrix.md).
+
+## Service filtering
+
+Current input, forward, and output policies are DROP with explicit workload permissions. Docker services use static addresses retaining their earlier dynamic values. Docker userland proxy is disabled; restored NAT rules deliver published traffic through the service-specific forwarding policy. [Docker hardening](../../03-security/docker-networking.md) · [Control matrix](../../03-security/controls-matrix.md).

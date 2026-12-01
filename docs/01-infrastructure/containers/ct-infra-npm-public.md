@@ -34,3 +34,7 @@ The root filesystem uses application storage. Proxy configuration and certificat
 ## Operational integrations
 
 PF records a source-specific permission toward Jellyfin on TCP/8096. The internal proxy also has an entry for this guest's administrative panel. The panel relationship and the public publication path have separate roles. See [proxy access](../../04-services/reverse-proxy-publication.md), [Cloudflare Tunnel](../../04-services/cloudflare-tunnel.md), and [host controls](../../03-security/controls-matrix.md).
+
+## Service filtering
+
+Current input, forward, and output policies are DROP with explicit workload permissions. Docker services use static addresses retaining their earlier dynamic values. Docker userland proxy is disabled; restored NAT rules deliver published traffic through the service-specific forwarding policy. [Docker hardening](../../03-security/docker-networking.md) · [Control matrix](../../03-security/controls-matrix.md).

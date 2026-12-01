@@ -10,6 +10,6 @@ The recorded NPM-local entry selects the PDF application's HTTP upstream. PF pro
 
 ## Security scope
 
-Fail2Ban is recorded active. The guest's `inet filter` input and output policies are ACCEPT, and an additional output DROP chain is recorded. The combined packet verdict depends on hook priorities and matching rules. [Control coverage](../../03-security/controls-matrix.md).
+The current host input, forward, and output policies are DROP. Stirling-PDF has a static Docker destination and explicit service permissions in the forwarding path. Docker's userland proxy is disabled, and published delivery uses restored NAT rules. [Control coverage](../../03-security/controls-matrix.md).
 
 [Docker deployment inventory](../../03-security/docker-networking.md) · [Proxy access matrix](../reverse-proxy-publication.md#internal-proxy-access-matrix)

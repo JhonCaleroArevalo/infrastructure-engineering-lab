@@ -34,6 +34,6 @@ The tunnel connection is initiated from the lab. The existing ISP/pfSense destin
 
 ## Zone controls
 
-The public-service VLAN provides a routed boundary toward other segments. A source-specific NPM-public-to-Jellyfin permission is recorded. CT107's exact backend/egress allowlist remains Not verified, and its recorded host input/output policies are ACCEPT.
+The public-service VLAN provides a routed boundary toward other segments. A source-specific NPM-public-to-Jellyfin permission is recorded. CT107's current input, forward, and output policies are DROP with explicit service exceptions. Operational allowlists remain private.
 
 [Jellyfin service](media/jellyfin.md) · [Public-segment policy](../03-security/pfsense-policies.md#public-service-segment-and-ct107)

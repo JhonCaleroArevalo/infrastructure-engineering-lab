@@ -19,6 +19,8 @@ My operational confirmations supplement the baseline for SSH hardening, the spec
 
 The topology update of 30 November 2026 supersedes the earlier consolidated service placement. It establishes dedicated WireGuard/DuckDNS, native Pi-hole, Teleport/Ansible, and the OpenSSH service/socket withdrawal. The new LXC records preserve supplied disk units and resource values without inheriting unreported OS, storage, privilege, or startup settings.
 
+The additional security confirmations on 30 November establish DROP policies on every Linux guest's input/forward/output chains, manual service-by-service Docker filtering, static container assignments, disabled userland proxy with restored NAT publication, and NPM-local source ACLs. These operational confirmations supersede earlier chain-policy defaults. The three restricted VPN client addresses remain anonymized.
+
 ## Public representations
 
 Actual VM/LXC names such as vm-infra-wireguard, ct-app-jellyfin, ct-infra-npm, ct-infra-npm-public, and ct-infra-cloudflared are retained alongside technology names. Functional endpoint labels such as FIREWALL_WAN and MGMT_GATEWAY protect operational addresses or identify planned endpoints.

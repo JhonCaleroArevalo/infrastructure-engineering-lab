@@ -2,7 +2,7 @@
 
 A professional infrastructure engineering portfolio documenting the architecture, virtualization, network segmentation, service delivery, and security operations of a personal lab.
 
-[Documentation](docs/README.md) · [Service catalog](docs/04-services/service-catalog.md) · [VPN routing case study](docs/08-case-studies/vpn-routing.md) · [Service publication case study](docs/08-case-studies/service-publication.md)
+[Documentation](docs/README.md) · [Security engineering](docs/03-security/security-posture.md) · [Service catalog](docs/04-services/service-catalog.md) · [VPN routing case study](docs/08-case-studies/vpn-routing.md) · [Service publication case study](docs/08-case-studies/service-publication.md)
 
 ## Project
 
@@ -18,8 +18,8 @@ The documentation follows traffic across bridges, routing tables, stateful filte
 | Virtualization | Three KVM VMs and eleven LXC containers with workload-specific resources and storage | [Proxmox inventory](docs/01-infrastructure/proxmox-inventory.md) |
 | Segmentation | pfSense interface policies and role-based service access | [Connectivity matrix](docs/02-networking/connectivity-matrix.md) |
 | Remote access | WireGuard on a Linux VM, routed client traffic, and an explicit return path through pfSense | [VPN case study](docs/08-case-studies/vpn-routing.md) |
-| Host security | Least-privilege pfSense/nftables policies, Teleport server access, Fail2Ban baseline, and Wazuh | [Control coverage](docs/03-security/controls-matrix.md) |
-| Container networking | Five Docker deployments with distinct publication and filtering contexts | [Docker networking](docs/03-security/docker-networking.md) |
+| Host security | DROP host policies, service-specific Docker filtering, NPM ACLs, Teleport MFA, and Wazuh | [Control coverage](docs/03-security/controls-matrix.md) |
+| Container networking | Five Docker deployments with static service addresses, NAT publication, and explicit forward-chain permissions | [Docker networking](docs/03-security/docker-networking.md) |
 | Service delivery | Pi-hole, DuckDNS, Nginx Proxy Manager (internal and public), TLS and Cloudflare Tunnel | [Service catalog](docs/04-services/service-catalog.md) |
 | Observability and recovery | Prometheus, Grafana, exporters, application persistence, and UrBackup components | [Operations](docs/07-operations/operations.md) · [Storage](docs/06-backup-recovery/backups.md) |
 
@@ -68,6 +68,14 @@ The WAN, native LAN, and VLAN interfaces have separate routing roles. The intern
 | Monitoring | [Prometheus, Grafana, and PVE Exporter](docs/05-observability/monitoring.md) |
 | Publication and TLS | [NPM-local and NPM-public](docs/04-services/reverse-proxy-publication.md), [Cloudflare Tunnel](docs/04-services/cloudflare-tunnel.md) and [TLS lifecycle](docs/04-services/pki-tls.md) |
 | Backup | [UrBackup Server and Client](docs/06-backup-recovery/backups.md) |
+
+## Security engineering and hardening
+
+I manually filter individual Docker services using stable container destinations and the required ports. Linux guest input, forward, and output policies are DROP. Docker's userland proxy is disabled in favor of NAT-based publication, so the service-delivery path is explicitly governed by forwarding rules.
+
+NPM-local adds per-service HTTPS access lists with individual VPN client exceptions. These controls complement dedicated VPN segmentation, preserved client source addresses, host-specific DNS permissions, Teleport MFA, and certificate-authenticated Ansible execution.
+
+[Complete security methods and rationale](docs/03-security/security-posture.md) · [Host policy matrix](docs/03-security/controls-matrix.md) · [Docker implementation](docs/03-security/docker-networking.md) · [HTTPS ACLs](docs/03-security/npm-access-control.md)
 
 ## Controlled administration and automation
 

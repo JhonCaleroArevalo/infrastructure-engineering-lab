@@ -22,6 +22,10 @@ flowchart LR
 
 The public description covers routed access to other lab servers. Traffic addressed to the VPN endpoint itself uses local input; peer-to-peer tunnel traffic has its own endpoint forwarding context.
 
+## HTTPS destination authorization
+
+NPM-local access lists add a service-level decision after VPN and PF admission. Three VPN clients have explicit denials before broader VPN/private-LAN source permissions. The public edition anonymizes these client identities. A client may resolve a name while being denied its HTTPS service. [Proxy ACLs](npm-access-control.md).
+
 ## Policy composition
 
 Peer authentication, AllowedIPs, Linux forwarding, PF authorization, and destination-host controls have separate responsibilities. A valid tunnel does not itself authorize every destination.

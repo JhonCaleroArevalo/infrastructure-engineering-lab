@@ -10,9 +10,9 @@ The network design uses PF for routed boundaries, nftables for Linux endpoints a
 |---|---|---|
 | Virtual switching | VLAN membership and layer-2 delivery | VLAN-aware internal bridge and guest tags |
 | pfSense/PF | Routed ingress policy, connection state, NAT | WAN, native LAN, and five operational VLAN interfaces |
-| Linux nftables | Local input/output or forwarded traffic | Recorded host policies plus current least-privilege VPN and DNS rules |
-| Docker networking | Published ports, namespace transit, bridge connectivity | Five recorded Docker deployments |
-| Reverse proxy | Requested host, TLS termination, selected upstream | Separate NPM-local and NPM-public instances |
+| Linux nftables | Local input/output or forwarded traffic | DROP on input, forward, and output with explicit workload permissions |
+| Docker networking | DNAT, static container destinations, forward filtering | Five Docker-hosting LXC guests with manual per-service permissions |
+| Reverse proxy | Requested host, source ACL, TLS termination, selected upstream | Separate NPM instances and source-based HTTPS access lists |
 | Administrative access | Agent-initiated Teleport connections, MFA, short-lived certificates | OpenSSH service/socket inactive on managed servers |
 | Application | User/session authorization and service behavior | Per-service configuration, verification scope varies |
 | Detection | Events, agents, notifications | Wazuh and active Fail2Ban services |
@@ -25,7 +25,7 @@ An accept verdict ends evaluation of that base chain. Later base chains at the s
 
 ## Docker-specific processing
 
-A published port can enter a DNAT/forwarding path before reaching a container. The recorded CT104 rules include Docker chains and a separate forwarding policy. Other Docker guests have their own contexts. Runtime backend selection is Not verified across the fleet. [Deployment inventory](docker-networking.md).
+Published-port traffic uses the restored NAT and forwarding path with docker-proxy disabled. Static Docker service addresses support explicit destination/port permissions under forward DROP on each Docker-hosting LXC. Host filter policy and Docker-generated rule contexts remain distinct. [Deployment inventory](docker-networking.md).
 
 ## Routed and switched access
 

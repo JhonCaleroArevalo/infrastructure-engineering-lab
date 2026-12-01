@@ -35,8 +35,8 @@ CT107 is the tunnel connector. CT108 is NPM-public. They occupy the same public-
 | Separate public-service VLAN | Verified | Routed access to other zones crosses PF |
 | NPM-public to Jellyfin service permission | Verified in PF records | Applies to CT108's source role |
 | CT107 cloudflared service | Verified active | Establishes the connector component |
-| CT107 source-specific backend/egress restrictions | Not verified | Zone membership alone does not establish an exact per-source allowlist |
-| CT107 local input/output policies | Verified ACCEPT in recorded inet filter | Local restrictive policy cannot be inferred from the zone's role |
+| CT107 endpoint filtering | Default-deny policies and explicit service exceptions confirmed | Host filtering complements routed zone policy |
+| CT107 input/forward/output policies | DROP confirmed 30 November 2026 | Only explicit service permissions are admitted |
 | Complete CT108 Proxy Hosts and tunnel ingress | Not verified | Publication path requires additional configuration records |
 
 The DMZ design follows least privilege through service-specific upstream access and restricted cross-zone reachability. The verification table identifies the implemented evidence and the remaining rule scope.

@@ -61,8 +61,8 @@ CPU, RAM, disk sizes, and individual LXC flags are maintained in the workload re
 |---|---|
 | Every new LXC | Linked inventory row, workload record, catalog row, documented host-control coverage |
 | New authorized communication | Connectivity matrix and affected pfSense/VPN policy description |
-| Docker workloads or changed port publication | Docker inventory and the relevant service chapter |
-| DNS record, internal HTTPS entry, or public service | DNS/proxy matrices, TLS or Cloudflare Tunnel chapter as applicable |
+| Docker workloads or changed port publication | Static container assignment, explicit destination/port permissions under DROP, NAT delivery, Docker inventory, and service chapter |
+| DNS record, internal HTTPS entry, or public service | DNS/proxy matrices, assigned NPM access list and client exceptions, TLS or Cloudflare Tunnel chapter as applicable |
 | Exporter, scrape target, dashboard, or alert | Monitoring chapter |
 | Backup selection or restoration dependency | Backup chapter and recovery dependencies |
 | New VLAN, bridge, route, storage class, or shared dependency | Corresponding infrastructure/network chapter and affected diagram |

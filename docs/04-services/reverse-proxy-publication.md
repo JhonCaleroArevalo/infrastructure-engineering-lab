@@ -31,10 +31,15 @@ The names ending in `.example` are explicitly anonymized representations of admi
 | Proxmox | `hypervisor.internal-service.example` | Hypervisor administration, HTTPS configured | Verified entry |
 | NPM-local panel | `proxy-local.internal-service.example` | Internal proxy panel, HTTP | Verified |
 | NPM-public panel | `proxy-public.internal-service.example` | Public proxy panel, HTTP | Verified |
+| Teleport | teleport.internal-service.example | Remote-access service behind internal HTTPS entry | Confirmed 30 November 2026 |
 
 The direct pfSense DNS record is outside the baseline proxy entries. The source interface displays Let's Encrypt labels on all ten entries. Access `Public` and status `Online` are fields displayed by NPM. End-to-end reachability results remain Not verified.
 
 The Teleport entry carries connections initiated by enrolled agents and the Ansible controller. It is an administrative access path, not an additional public Jellyfin publication. [Teleport](security/teleport.md).
+
+## HTTPS source access lists
+
+NPM-local has source-address ACLs assigned to protected Proxy Hosts. Three individual VPN clients are denied before the broader authorized VPN and ISP-LAN source groups. This adds per-service HTTPS request authorization to routed and endpoint filtering. [Access-list policy and scope](../03-security/npm-access-control.md).
 
 ## Connection processing
 

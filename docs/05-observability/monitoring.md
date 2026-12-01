@@ -25,6 +25,10 @@ flowchart LR
 
 The loopback binding of PVE Exporter must be reconciled with the actual scrape network namespace. A local listener alone does not establish which container can reach it. That reachability remains Not verified.
 
+## Service filtering
+
+The Prometheus, Grafana, and exporter workloads have static Docker service addresses, retaining their earlier dynamically assigned values. I manually admitted the required service ports under forward DROP. Docker userland proxy is disabled, and port publication uses restored NAT rules. Input and output also use DROP with explicit workload permissions. [Docker security design](../03-security/docker-networking.md).
+
 ## Service access and operations
 
 Grafana is one of the baseline NPM-local Proxy Hosts. Its administrative name is anonymized in the public [proxy matrix](../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix).

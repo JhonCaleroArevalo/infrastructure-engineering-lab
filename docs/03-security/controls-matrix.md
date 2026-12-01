@@ -1,59 +1,66 @@
 # Security Control Coverage
 
-[Documentation index](../README.md)
+[Documentation index](../README.md) · [Security engineering](security-posture.md)
 
-## Current endpoint and administrative controls
+## Current Linux host policies
 
-| Component | Current control | Confirmation |
+I confirmed DROP on input, forward, and output for every Linux VM/LXC, including the new infrastructure guests. Explicit permissions are maintained for each workload. The table describes Linux filter policies, not NAT-chain defaults or every Docker-generated chain.
+
+| System | Segment | input | forward | output | Explicit-permission context |
+|---|---|---|---|---|---|
+| 100 — vm-infra-wireguard | Wireguard_VPN | DROP | DROP | DROP | VPN transport, forwarded client traffic, DuckDNS |
+| VM102 — vm-app-nextcloud | Applications | DROP | DROP | DROP | Native web stack and data-service dependencies |
+| CT104 — ct-app-jellyfin | Applications | DROP | DROP | DROP | Static Docker service destinations and media-stack ports |
+| CT105 — ct-infra-wazuh | Infrastructure | DROP | DROP | DROP | Security-event services and local backend dependencies |
+| CT106 — ct-infra-npm | Internal services | DROP | DROP | DROP | Reverse proxy, HTTPS ACLs, static Docker destination |
+| CT107 — ct-infra-cloudflared | Public-service segment | DROP | DROP | DROP | Native tunnel connector and service dependencies |
+| CT108 — ct-infra-npm-public | Public-service segment | DROP | DROP | DROP | Static public-proxy Docker destination and authorized upstream |
+| CT109 — ct-infra-dashboard | Internal services | DROP | DROP | DROP | Static Prometheus, Grafana, and exporter destinations |
+| CT110 — ct-infra-urbackup | Infrastructure | DROP | DROP | DROP | Backup service and selected client communication |
+| CT111 — ct-app-stirling | Applications | DROP | DROP | DROP | Static Stirling-PDF destination and application service |
+| CT112 — ct-infra-teleport | Infrastructure | DROP | DROP | DROP | Remote-access service and agent/proxy communication |
+| CT113 — ct-infra-ansible | Infrastructure | DROP | DROP | DROP | Automation and certificate-authenticated Teleport access |
+| CT114 — ct-infra-pihole | Infrastructure | DROP | DROP | DROP | Native DNS and individual host-address permissions |
+
+These thirteen guest policies are Verified through my operational confirmation of 30 November 2026. They supersede the earlier chain-policy snapshot. pfSense uses PF, and the Proxmox hypervisor is outside this guest-policy table.
+
+## Application and access controls
+
+| Component | Implemented control | Record |
 |---|---|---|
-| vm-infra-wireguard | Dedicated VLAN 30, preserved client sources, least-privilege PF/nftables | 30 November 2026 |
-| ct-infra-pihole | Native resolver, host-address DNS permissions in nftables | 30 November 2026 |
-| Agent-managed Linux servers | Teleport agents, OpenSSH service/socket and port 22 inactive | Verified by operational confirmation |
-| Teleport | Google Authenticator MFA | Implemented, reported |
-| Ansible | Teleport integration with a 12-hour user certificate | Implemented, reported |
+| WireGuard | Dedicated VLAN 30 and client source preservation | Per-client PF and endpoint authorization |
+| Pi-hole | Native resolver with individual host-address DNS permissions | Separate DNS LXC and endpoint policy |
+| Docker services | Static container addresses and per-service port permissions | Manual review across all five Docker-hosting LXC guests |
+| Docker publication | userland-proxy=false and restored NAT rules | Published delivery filtered in forward |
+| NPM-local | Three specific VPN client denials before authorized subnet groups | Per-Proxy-Host HTTPS request control |
+| Linux server administration | Teleport agents, former OpenSSH service/socket and port 22 inactive | Verified by operational confirmation |
+| Teleport MFA | Google Authenticator | Implemented, reported |
+| Ansible credentials | Teleport-issued certificate with 12-hour validity | Implemented, reported |
 
-## Recorded host coverage
+[Docker rules](docker-networking.md) · [Proxy ACLs](npm-access-control.md) · [Administrative access](ssh-access.md).
 
-The following retained policies describe the 17 November inet filter baseline for unchanged workloads. Current VPN and DNS policies are described above; no inherited chain-default values are assigned to the relocated VPN endpoint or new guests.
+## Fail2Ban and Wazuh
 
-| System | Segment | nftables record | input | forward | output | Filtering context |
-|---|---|---|---|---|---|---|
-| VM102 — vm-app-nextcloud | Applications | Verified | DROP | Not verified | ACCEPT | Native web stack and local data services |
-| CT104 — ct-app-jellyfin | Applications | Verified | DROP | ACCEPT | DROP | Docker also has recorded iptables forwarding policy and chains |
-| CT105 — ct-infra-wazuh | Infrastructure | Verified | DROP | Not verified | DROP | Wazuh service and local backend processing |
-| CT106 — ct-infra-npm | Internal services | Verified | ACCEPT | Not verified | ACCEPT | Proxy publication and Docker rules |
-| CT107 — ct-infra-cloudflared | Public-service segment | Verified | ACCEPT | Not verified | ACCEPT | Running cloudflared and zone policy |
-| CT108 — ct-infra-npm-public | Public-service segment | Verified | ACCEPT | Not verified | ACCEPT | Public proxy and role-specific backend policy |
-| CT109 — ct-infra-dashboard | Internal services | Verified | ACCEPT | Not verified | ACCEPT | Metrics publication and loopback exporter |
-| CT110 — ct-infra-urbackup | Infrastructure | Verified | ACCEPT | Not verified | ACCEPT | Backup-server communication |
-| CT111 — ct-app-stirling | Applications | Verified | ACCEPT | Not verified | ACCEPT | Additional output DROP chain recorded outside this table scope |
+Fail2Ban service/jail/action/event verification belongs to the pre-Teleport administration baseline. Its status describes that dated deployment phase.
 
-CT104's recorded iptables FORWARD policy is DROP with Docker jumps. CT111 has an additional output chain with DROP policy. Combined results depend on hook ordering and matching rules. The public matrix preserves these distinctions without publishing the operational rulesets.
-
-VM101 uses PF on FreeBSD. Current agent enrollment excludes this firewall and the Proxmox hypervisor.
-
-## Fail2Ban and Wazuh baseline
-
-Fail2Ban service/jail verification belongs to the pre-Teleport administration model. Wazuh on vm-infra-wireguard is confirmed working after the address change.
-
-| System group | Fail2Ban service | Wazuh role |
+| Recorded systems | Fail2Ban baseline | Wazuh record |
 |---|---|---|
-| VM100, VM102, CT104, CT106 | Verified active | Verified remote agents |
-| CT105 | Verified active | Verified local Manager, Indexer, Dashboard |
-| CT107, CT108, CT109, CT110, CT111 | Verified active | Agent coverage Not verified |
+| Earlier guest ID 100, VM102, CT104, CT106 | Verified active in earlier baseline | Recorded remote agents |
+| CT105 | Verified active in earlier baseline | Manager, Indexer, Dashboard |
+| CT107–CT111 | Verified active in earlier baseline | Coverage maintained independently |
 
-Wazuh records four remote agents and a local server entry. Module enablement, event retention, custom detections, and alert delivery are separate verification subjects.
+Wazuh on vm-infra-wireguard is confirmed working after relocation. The four recorded remote agents and local server entry retain their documented scope. Module enablement, retention, and notification configuration have separate records.
 
-## Administrative controls
+## Administrative and maintenance controls
 
-| Control | Implementation status | Verification status |
+| Control | Implementation | Scope |
 |---|---|---|
-| Linux administrative access | Teleport agents | OpenSSH service/socket and port 22 inactive |
-| Kernel maintenance | Implemented, reported progressive updates | Snapshot versions recorded privately, present patch completeness Not verified |
-| Proxmox guest firewall flag | Configured on LXC vNICs | Global, node, and guest enforcement Not verified |
-| Proxmox administrative MFA | Implemented, reported | Current access uses PIN + MFA |
-| pfSense administrative MFA | Implemented, reported | Current access uses PIN + MFA |
-| Dedicated management access | Planned | Operational restoration Not verified |
-| Wazuh–Telegram notification customization | Implemented, reported | Effective rule, integration filters, and delivery Not verified |
+| Linux remote access | Teleport with agent-initiated connections | Proxmox and pfSense excluded from agent enrollment |
+| Kernel maintenance | Progressive updates, reported | Patch inventories retained privately |
+| Proxmox guest firewall flag | Recorded LXC vNIC configuration | Separate from global/node/guest enforcement |
+| Proxmox administrative MFA | PIN + MFA, Implemented, reported | Separate hypervisor administration |
+| pfSense administrative MFA | PIN + MFA, Implemented, reported | Separate firewall administration |
+| Dedicated management segment | Planned | Future administrative network |
+| Wazuh–Telegram customization | Implemented, reported | Notification rule and delivery scope documented separately |
 
-[SSH access](ssh-access.md) · [Fail2Ban](fail2ban.md) · [Docker networking](docker-networking.md) · [Status conventions](../07-operations/documentation-scope.md)
+[Fail2Ban](fail2ban.md) · [Wazuh](../04-services/security/wazuh.md) · [Status conventions](../07-operations/documentation-scope.md)

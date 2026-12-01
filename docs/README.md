@@ -18,7 +18,8 @@
 ## Security
 
 - [pfSense segmentation policy](03-security/pfsense-policies.md)
-- [Security architecture and operations](03-security/security-posture.md)
+- [Security engineering and hardening](03-security/security-posture.md)
+- [NPM-local HTTPS access lists](03-security/npm-access-control.md)
 - [Complete recorded control coverage](03-security/controls-matrix.md)
 - [Layered network security](03-security/security-layers.md)
 - [WireGuard authorization](03-security/vpn-security.md)
