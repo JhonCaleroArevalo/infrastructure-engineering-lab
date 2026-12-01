@@ -34,4 +34,4 @@ The root filesystem uses application storage. Metrics retention and application 
 
 ## Operational integrations
 
-Grafana has a recorded internal Nginx Proxy Manager entry. Node Exporter runs separately on vm-infra-core. See [proxy access](../../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix), [Docker networking](../../03-security/docker-networking.md), and [control coverage](../../03-security/controls-matrix.md).
+Grafana has a recorded internal Nginx Proxy Manager entry. See [proxy access](../../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix), [Docker networking](../../03-security/docker-networking.md), and [control coverage](../../03-security/controls-matrix.md).

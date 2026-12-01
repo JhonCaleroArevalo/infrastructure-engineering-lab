@@ -4,19 +4,21 @@
 
 ## Interface policy model
 
-pfSense provides routing between the native LAN and five operational VLANs. The supplied PF consolidation records 215 compiled user expressions representing 167 rule identifiers. Exact rule order, source exceptions, and administrative allowlists remain private.
+pfSense provides routing between the native LAN and five operational VLANs. The 17 November PF baseline records 215 compiled user expressions representing 167 rule identifiers. The 30 November topology update changes VPN and DNS policy; these counts describe the earlier export. Exact rule order, source exceptions, and administrative allowlists remain private.
 
 | Boundary | Documented policy role |
 |---|---|
 | WAN | Selected ISP-side access and WireGuard transport admission |
 | Native LAN | Native-interface ingress filtering |
-| Infrastructure | Core services and routed VPN source authorization |
+| Infrastructure | DNS, Teleport, Ansible, Wazuh, and backup service policy |
 | Applications | Service dependencies, DNS, Wazuh, and outbound traffic |
-| ERP | Dedicated ERP network policy |
+| Wireguard_VPN | Dedicated VPN ingress, per-client source and destination authorization |
 | Internal services | NPM-local upstream access and metrics-host traffic |
 | Public-service segment | Zone isolation and selected backend communication |
 
-A new flow must satisfy the applicable rule and routing context. State entries govern established return traffic. Interface rules use the receiving interface, including Infrastructure ingress for VPN traffic forwarded by vm-infra-core. [Netgate rule methodology](https://docs.netgate.com/pfsense/en/latest/firewall/rule-methodology.html).
+A new flow must satisfy the applicable rule and routing context. State entries govern established return traffic. Interface rules use the receiving interface, including VLAN 30 ingress for VPN traffic forwarded by vm-infra-wireguard. [Netgate rule methodology](https://docs.netgate.com/pfsense/en/latest/firewall/rule-methodology.html).
+
+VPN endpoint forwarding retains each client's source address. The current pfSense and endpoint nftables policies follow least privilege. The dedicated Pi-hole LXC uses individual host-address permissions for DNS resolution.
 
 ## Role-based service policy
 

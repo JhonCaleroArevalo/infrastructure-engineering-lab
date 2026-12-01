@@ -1,66 +1,63 @@
-# Case Study — WireGuard and Return Routing
+# Case Study — Dedicated WireGuard Segmentation and Return Routing
 
 [Documentation index](../README.md)
 
-## Context and requirement
+## Requirement and architecture
 
-The WireGuard endpoint is a Linux VM in Infrastructure. pfSense is the gateway for application subnets, and the ISP router owns the external network boundary.
+The VPN endpoint occupies VLAN 30, Wireguard_VPN, separately from DNS and the other server workloads. vm-infra-wireguard terminates WireGuard and runs the DuckDNS updater. Pi-hole runs natively in ct-infra-pihole in VLAN 10.
 
-This arrangement requires an incoming transport path, inner-packet forwarding, per-peer authorization, and an explicit return route from pfSense to the WireGuard subnet. The [network table](../02-networking/routing-nat.md#network-segments) preserves the real subnet boundaries.
+This placement makes pfSense the routed authorization boundary for VPN clients accessing other lab servers. Preserving each VPN client's source address lets PF apply client-specific policy.
 
-## Implementation record
+## Implementation
 
-| Function | Recorded component | Status |
+| Function | Current implementation | Source |
 |---|---|---|
-| Outer transport reception | ISP destination forwarding and pfSense WAN rdr to vm-infra-core | Verified in consolidation |
-| Tunnel termination | WireGuard on vm-infra-core | Verified component |
-| Linux routing | IPv4 forwarding and default route to Infrastructure gateway | Verified |
-| VPN return route | WireGuard client prefix via vm-infra-core on pfSense | Verified |
-| Destination authorization | Ordered endpoint rules and PF on routed paths | Verified rules, per-profile transaction results Not verified |
-| Full-tunnel Internet egress | Source NAT at pfSense WAN and ISP router | Recorded configuration |
+| VPN placement | vm-infra-wireguard in dedicated VLAN 30 | Operational confirmation, 30 November 2026 |
+| Incoming encrypted transport | Port forwarding updated for the relocated endpoint | Operational confirmation |
+| Return routing | pfSense VPN-subnet route updated to the relocated WireGuard VM | Operational confirmation |
+| Client source visibility | Original VPN source addresses reach pfSense without endpoint masquerade | Operational confirmation |
+| Destination authorization | Least-privilege pfSense and nftables rules | Operational confirmation |
+| DNS | Separate native Pi-hole LXC in VLAN 10 | Operational confirmation |
+
+The VPN client prefix remains the documented 10.1.0.0/24. The address-dependent forwarding and return-route configuration changed with the endpoint relocation. Public diagrams use workload names instead of operational guest addresses.
 
 ## Representative Packet Flow — VPN to another VLAN
-
-The diagram traces a connection admitted by the applicable peer and service policies. Operational addresses are represented by functional identifiers.
 
 ```mermaid
 sequenceDiagram
     participant C as VPN client
     participant I as ISP router
     participant P as pfSense
-    participant V as vm-infra-core
-    participant A as Application service
+    participant V as vm-infra-wireguard · VLAN 30
+    participant A as Application or DNS service
     C->>I: Encrypted UDP transport
     I->>P: Destination forwarding to firewall WAN
-    P->>V: rdr to WireGuard endpoint
-    V->>V: Local transport input and decryption
-    V->>P: Inner packet through Linux forward policy
-    P->>A: Ingress authorization and destination routing
-    A-->>P: Reply through application gateway
-    P-->>V: Specific return route for VPN subnet
+    P->>V: Updated forwarding to VPN endpoint
+    V->>V: Transport input and decryption
+    V->>P: Inner packet with original VPN client source
+    P->>P: VLAN 30 ingress authorization
+    P->>A: Route to authorized destination
+    A-->>P: Reply through service-subnet gateway
+    P-->>V: Updated specific VPN return route
     V-->>C: Encapsulation and transport return state
 ```
 
-After decryption, the inner packet uses vm-infra-core's forwarding path. It does not become a locally originated application packet merely because it passed through the VPN endpoint. Outer encrypted transport and inner routed traffic have separate hook contexts.
+## Why the firewall sees each client
 
-pfSense receives the inner packet from Infrastructure. Its application delivery decision uses the relevant state, rule, and route context. The application replies through its own /24 gateway.
+After decryption, the inner packet is forwarded by Linux. Its source remains the VPN client address. PF therefore evaluates the client identity represented by that address rather than a shared source-NAT address on the WireGuard VM.
 
-The specific VPN route then selects vm-infra-core as next hop. Connected /24 routes and the VPN route take precedence over the recorded aggregate discard route.
+The new flow reaches pfSense on the VPN VLAN interface, vtnet1.30. A service in Infrastructure is reached through the corresponding routed output interface. Its return to the VPN client uses the specific route via vm-infra-wireguard.
 
-## Authorization and same-segment traffic
+## DNS isolation
 
-The private rules contain different peer permissions, including earlier accepts followed by internal-network drops. Rule order and the additional PF boundary must be evaluated together.
-
-A service on Infrastructure can use a different layer-2 path from an application in another VLAN. Traffic addressed to vm-infra-core itself uses local input. The [connectivity matrix](../02-networking/connectivity-matrix.md) separates those communication classes.
+A VPN DNS query now targets a separate LXC. It traverses endpoint forwarding, PF policy, and ct-infra-pihole input filtering. Pi-hole's permissions identify authorized hosts individually. DNS service processing no longer shares the VPN endpoint's network namespace.
 
 ## Representative Packet Flow — VPN to Internet
 
-For a full-tunnel profile, the client selects WireGuard for an Internet destination. vm-infra-core forwards the inner packet to pfSense. pfSense applies the WAN route and VPN-source translation. The ISP router applies the external source translation.
+For a full-tunnel profile, the WireGuard VM forwards the inner packet to pfSense. The absence of endpoint masquerade preserves the client's source until the applicable WAN boundary. WAN source NAT and ISP-router NAT, where used for Internet egress, are separate from the internal transit policy and incoming VPN port forwarding.
 
-The return follows established translations, pfSense's route to the VPN subnet, and endpoint encapsulation. Incoming destination forwarding of the VPN transport and outgoing source translation of inner traffic represent different NAT purposes.
+## Design outcome
 
-## Verification and trade-offs
+The VPN service and DNS resolver have independent hosts and endpoint policies. Routed access to the remaining server segments crosses the dedicated VPN ingress boundary on pfSense. Same-endpoint traffic and peer-to-peer tunnel forwarding remain separate packet paths.
 
-The supplied evidence establishes the split endpoint/router architecture and its return-route configuration. Client profiles, effective AllowedIPs, packet captures, and completed per-profile authorization tests remain Not verified.
-
-The design keeps VPN termination on the Linux infrastructure VM while making pfSense responsible for routed policy. It requires coordinated endpoint filtering and return routing. [WireGuard access policy](../03-security/vpn-security.md).
+[Network and NAT](../02-networking/routing-nat.md) · [VPN policy](../03-security/vpn-security.md) · [Pi-hole](../04-services/dns-pihole.md)

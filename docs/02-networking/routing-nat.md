@@ -11,10 +11,10 @@ Network prefixes and pfSense interface gateways below are architectural data ret
 | Internal address block | `10.0.0.0/8` | `255.0.0.0` | Aggregate address space and recorded pfSense discard route | Verified in records |
 | ISP-side LAN | `192.168.1.0/24` | `255.255.255.0` | ISP_ROUTER, pfSense WAN, and Proxmox ISP-side attachment | Verified |
 | Native LAN | `10.0.0.0/24` | `255.255.255.0` | `vtnet1=10.0.0.1/24` | Verified |
-| WireGuard clients | `10.1.0.0/24` | `255.255.255.0` | Terminates on vm-infra-core, return next hop from pfSense | Verified |
-| VLAN 10 | `10.10.0.0/24` | `255.255.255.0` | `vtnet1.10=10.10.0.1` | Infrastructure, Verified |
+| WireGuard clients | `10.1.0.0/24` | `255.255.255.0` | Terminates on vm-infra-wireguard, return next hop from pfSense | Verified |
+| VLAN 10 | `10.10.0.0/24` | `255.255.255.0` | `vtnet1.10=10.10.0.1` | Infrastructure services, Verified |
 | VLAN 20 | `10.20.0.0/24` | `255.255.255.0` | `vtnet1.20=10.20.0.1` | Applications, Verified |
-| VLAN 30 | `10.30.0.0/24` | `255.255.255.0` | `vtnet1.30=10.30.0.1` | ERP, Verified interface, VM stopped |
+| VLAN 30 | `10.30.0.0/24` | `255.255.255.0` | `vtnet1.30=10.30.0.1` | Wireguard_VPN, dedicated endpoint placement confirmed 30 November 2026 |
 | VLAN 40 | `10.40.0.0/24` | `255.255.255.0` | `vtnet1.40=10.40.0.1` | Internal proxy and metrics, Verified |
 | VLAN 50 | `10.50.0.0/24` | `255.255.255.0` | `vtnet1.50=10.50.0.1` | Public-service segment, Verified |
 | Management | `10.99.0.0/24` | `255.255.255.0` | MGMT_GATEWAY, assignment pending | Planned |
@@ -41,18 +41,20 @@ Specific routes for infrastructure, applications, VPN, and a historical manageme
 | ISP router | Configured specific internal prefixes | FIREWALL_WAN |
 | pfSense | Default route | ISP_ROUTER |
 | pfSense | Connected native LAN and operational VLANs | Corresponding interface |
-| pfSense | WireGuard client subnet | vm-infra-core on Infrastructure |
+| pfSense | WireGuard client subnet | vm-infra-wireguard on Wireguard_VPN |
 | pfSense | Unmatched destinations inside the aggregate | Recorded blackhole route |
-| vm-infra-core | Remote service networks and Internet | Infrastructure pfSense gateway |
+| vm-infra-wireguard | Remote service networks and Internet | Wireguard_VPN pfSense gateway |
+
+The 30 November update relocates the WireGuard endpoint to VLAN 30 and updates port forwarding and the specific VPN return route. Client source addresses are preserved from the endpoint to pfSense, enabling per-client filtering.
 
 ## NAT boundaries
 
-The WireGuard transport reaches vm-infra-core through destination forwarding at the ISP router and pfSense. Full-tunnel client Internet traffic subsequently traverses source NAT at the pfSense WAN and the ISP router. These are separate outer-transport and inner-traffic relationships.
+The WireGuard transport reaches vm-infra-wireguard through destination forwarding at the ISP router and pfSense. Full-tunnel client Internet traffic subsequently traverses source NAT at the pfSense WAN and the ISP router. These are separate outer-transport and inner-traffic relationships.
 
 The documented inter-VLAN paths retain their source and destination addressing. The recorded NAT evidence concerns the WAN boundary. NAT translates addresses while routing determines the outgoing path. [Netgate outbound NAT](https://docs.netgate.com/pfsense/en/latest/nat/outbound.html).
 
 ## Forward and return routing
 
-An application uses its own /24 gateway for a destination in another subnet. pfSense resolves the destination using the longest matching route and the relevant policy context. VPN return traffic requires the specific route through vm-infra-core. Traffic to a peer in the same VLAN can use direct layer-2 delivery.
+An application uses its own /24 gateway for a destination in another subnet. pfSense resolves the destination using the longest matching route and the relevant policy context. VPN return traffic requires the specific route through vm-infra-wireguard. Traffic to a peer in the same VLAN can use direct layer-2 delivery.
 
 [Packet processing traces](packet-flows.md) · [VPN case study](../08-case-studies/vpn-routing.md)

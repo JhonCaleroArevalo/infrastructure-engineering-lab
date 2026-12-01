@@ -16,7 +16,7 @@ I use the metrics stack to track resource pressure across the hypervisor and wor
 
 ## Recorded capacity baseline
 
-The supplied snapshot reports approximately 19 GiB usable host memory and 32 GiB in configured allocations/limits across running guests. Approximately 8.5 GiB was available at the sample. The four vmstat intervals after the initial average showed zero swap-in and swap-out.
+The historical 17 November 2026 snapshot reports approximately 19 GiB usable host memory and 32 GiB in configured allocations/limits across running guests. Approximately 8.5 GiB was available at the sample. The four vmstat intervals after the initial average showed zero swap-in and swap-out.
 
 Allocation totals, available memory, and current swapping describe different measurements. This baseline supports capacity interpretation without establishing sustained performance or alert coverage.
 

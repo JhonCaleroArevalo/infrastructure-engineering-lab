@@ -4,7 +4,7 @@
 
 ## Evidence status
 
-The baseline is the earlier technical consolidation dated 17 November 2026. It describes Proxmox inventory, guest service states, PF/nftables output, router screenshots, DNS entries, and internal Proxy Hosts. Original raw configuration exports are outside the supplied repository.
+The baseline is the earlier technical consolidation dated 17 November 2026. It describes Proxmox inventory, guest service states, PF/nftables output, router screenshots, DNS entries, and internal Proxy Hosts. Raw configuration exports remain outside the public edition.
 
 | Label | Meaning in this edition |
 |---|---|
@@ -17,9 +17,11 @@ The review dated 18 November 2026 adds project statements about management resto
 
 My operational confirmations supplement the baseline for SSH hardening, the specified Fail2Ban controls, backup scheduling/retention, successful jobs, and restoration tests. I currently access Proxmox and pfSense using PIN + MFA, recorded as Implemented, reported.
 
+The topology update of 30 November 2026 supersedes the earlier consolidated service placement. It establishes dedicated WireGuard/DuckDNS, native Pi-hole, Teleport/Ansible, and the OpenSSH service/socket withdrawal. The new LXC records preserve supplied disk units and resource values without inheriting unreported OS, storage, privilege, or startup settings.
+
 ## Public representations
 
-Actual VM/LXC names such as vm-infra-core, ct-app-jellyfin, ct-infra-npm, ct-infra-npm-public, and ct-infra-cloudflared are retained alongside technology names. Functional endpoint labels such as FIREWALL_WAN and MGMT_GATEWAY protect operational addresses or identify planned endpoints.
+Actual VM/LXC names such as vm-infra-wireguard, ct-app-jellyfin, ct-infra-npm, ct-infra-npm-public, and ct-infra-cloudflared are retained alongside technology names. Functional endpoint labels such as FIREWALL_WAN and MGMT_GATEWAY protect operational addresses or identify planned endpoints.
 
 The subnet table preserves architectural prefixes and verified pfSense interface gateways. It separates them from guest addresses. Inventory IDs and workload names support cross-document consistency. Software patch inventories, peer identities, administrative DNS endpoints, recovery entry details, and full firewall rules remain private.
 

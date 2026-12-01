@@ -31,11 +31,12 @@
 | Group | Documents |
 |---|---|
 | Connectivity | [WireGuard](04-services/connectivity/wireguard.md), [DuckDNS](04-services/connectivity/duckdns.md), [Pi-hole](04-services/dns-pihole.md) |
-| Applications | [Nextcloud](04-services/applications/nextcloud.md), [Odoo](04-services/applications/odoo.md), [Stirling-PDF](04-services/applications/stirling-pdf.md) |
+| Applications | [Nextcloud](04-services/applications/nextcloud.md), [Stirling-PDF](04-services/applications/stirling-pdf.md) |
 | Media | [Jellyfin and the complete related stack](04-services/media/jellyfin.md) |
+| Administration and automation | [Teleport](04-services/security/teleport.md), [Ansible](04-services/automation/ansible.md) |
 | Security platform | [Wazuh and Telegram notifications](04-services/security/wazuh.md) |
 | Publication | [NPM-local and NPM-public](04-services/reverse-proxy-publication.md), [Cloudflare Tunnel](04-services/cloudflare-tunnel.md) |
-| Trust | [Step-CA, TLS, and certificate lifecycle](04-services/pki-tls.md) |
+| Trust | [TLS and administrative certificates](04-services/pki-tls.md) |
 
 ## Monitoring, Recovery, and Operations
 

@@ -7,9 +7,9 @@
 | Zone | Workloads and services | Policy purpose | State |
 |---|---|---|---|
 | Native LAN | pfSense native interface | Separate native routing context | Verified |
-| Infrastructure | Core VPN/DNS/CA, Wazuh server, UrBackup server | Shared infrastructure service access | Verified |
+| Infrastructure | Pi-hole, Teleport, Ansible, Wazuh server, UrBackup server | Shared infrastructure service access | Verified |
 | Applications | Nextcloud, complete media stack, Stirling-PDF | Workload isolation and selected dependencies | Verified |
-| ERP | Odoo VM allocation | Dedicated ERP network | Interface verified, VM stopped |
+| Wireguard_VPN | vm-infra-wireguard and DuckDNS | Dedicated VPN ingress with preserved client sources | Confirmed 30 November 2026 |
 | Internal services | NPM-local, Prometheus, Grafana, PVE Exporter | Internal upstream access and telemetry | Verified |
 | Public-service segment | cloudflared and NPM-public | Controlled north-south publication and backend access | Verified components |
 | Management | Dedicated administrative computer and routed management origin | Separate management plane | Planned |
@@ -27,12 +27,12 @@ The design uses least privilege as its policy objective. The recorded CT108-to-J
 | Control class | Components | Implementation and verification |
 |---|---|---|
 | Preventive | PF, VLAN membership, host nftables | Verified recorded configuration across their documented scope |
-| Preventive | SSH hardening and certificate-based service access | SSH controls Verified, certificate lifecycle Not verified |
+| Preventive | Teleport agents and OpenSSH withdrawal | OpenSSH service/socket and former port 22 listeners inactive; Teleport MFA and 12-hour Ansible certificates confirmed |
 | Preventive | MFA for administrative interfaces | Proxmox and pfSense Implemented, reported, using PIN + MFA |
-| Detective | Fail2Ban | Active services, SSH jail/log source, action/backend and block/unban events Verified, timing policies retain separate verification scope |
+| Detective | Fail2Ban | Service and SSH jail/action/event verification belong to the pre-Teleport baseline |
 | Detective | Wazuh | Central components and four remote agents verified, Telegram workflow reported |
 | Operational monitoring | Prometheus, Grafana, exporters | Components verified, targets/alerts Not verified |
-| Recovery | UrBackup, storage layouts, administrative resilience | Backup jobs and restore tests Verified, dedicated management Planned |
+| Recovery | UrBackup, storage layouts, administrative resilience | Backup jobs and restore tests verified in the 18 November scope, dedicated management Planned |
 
 ## Security operations
 

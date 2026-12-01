@@ -4,7 +4,7 @@
 
 ## Role
 
-UrBackup Server for vm-app-nextcloud and vm-infra-core (deb1 / CORE).
+UrBackup Server with documented Nextcloud client coverage. Backup membership follows the current selection and recovery scope.
 
 ## Platform configuration
 

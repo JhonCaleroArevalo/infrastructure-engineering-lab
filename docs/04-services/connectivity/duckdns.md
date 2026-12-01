@@ -4,7 +4,7 @@
 
 **Status — Implemented, reported**
 
-I use a Debian updater for the public Movistar address associated with `andhomelab.duckdns.org`. Its exact placement within the VM inventory, update scheduler, effective client configuration, and resolver settings are Not verified.
+The DuckDNS updater runs on vm-infra-wireguard alongside WireGuard. It maintains the public Movistar address association for `andhomelab.duckdns.org`. Placement is confirmed in the 30 November 2026 topology update. Tokens and effective update configuration remain private.
 
 ## Naming responsibilities
 

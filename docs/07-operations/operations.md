@@ -4,78 +4,80 @@
 
 ## Operating model
 
-Proxmox manages guest execution and storage attachments. Linux service units and Docker deployments manage the workloads. Network operation depends on VLAN membership, routing, PF, guest filtering, and each service's own delivery path.
+Proxmox manages guest execution and storage attachments. Native service units and Docker deployments manage workloads. Network operation depends on VLAN membership, routing, PF, guest filtering, and each service's delivery path.
 
-The [service catalog](../04-services/service-catalog.md) is the inventory reference. The [control matrix](../03-security/controls-matrix.md) and [DNS matrix](../04-services/dns-pihole.md#resolver-coverage) define coverage across VMs, LXC guests, VPN clients, and ISP-side components.
+The 30 November 2026 topology separates VPN termination, DNS resolution, remote administration, and configuration management into dedicated workloads. The [catalog](../04-services/service-catalog.md), [control matrix](../03-security/controls-matrix.md), and [DNS chapter](../04-services/dns-pihole.md) maintain their respective scope.
 
 ## Dependency matrix
 
-| Service class | Dependencies | Verification scope |
+| Service class | Dependencies | Operating relationship |
 |---|---|---|
-| Guest execution | Physical platform, Proxmox, system/application storage | Recorded platform and attachments |
-| Cross-segment traffic | Bridge/VLAN membership, pfSense interfaces/routes, PF, endpoint controls | Configuration records |
-| Internal names | Client resolver selection, Pi-hole availability, local records | Client-specific scope in DNS matrix |
-| Internal proxy access | Resolver, route to NPM-local, TLS entry, upstream policy, application | Proxy configuration records, end-to-end results Not verified |
-| Public Jellyfin access | Public DNS, Cloudflare, connector, configured local origin, application | Reported publication, origin path Not verified |
-| Application persistence | Relevant disks, mounts, filesystems, service configuration | Storage recorded and restoration tests Verified, application-consistent database/data recovery Not applicable to the stated scope |
-| Security-event handling | Agents, Manager, Indexer, rules, integration filters | Components verified, Telegram rule/delivery Not verified |
-| Metrics | Exporters, reachable scrape path, Prometheus, Grafana data source | Components verified, effective collection/alerting Not verified |
-| Backup/recovery | UrBackup, vm-app-nextcloud and vm-infra-core coverage, selected data and retained jobs | Scheduling, retention, successful jobs and restore tests Verified |
+| Guest execution | Physical platform, Proxmox, system/application storage | Guest configuration and storage attachments |
+| VPN access to servers | WireGuard VLAN 30, Linux forwarding, PF ingress, return route | Original VPN client source retained at pfSense |
+| DNS | ct-infra-pihole, resolver selection, host-address permissions | Native Pi-hole in VLAN 10 |
+| Administrative access | Agent, DNS, NPM-local HTTPS entry, Teleport | Agent initiates remote-access connection; OpenSSH service/socket inactive |
+| Automation | Ansible controller, Teleport transport, 12-hour user certificate | Playbooks run over Teleport after initial SSH enrollment |
+| Internal applications | Resolver, proxy, TLS, upstream policy, application/data | Independent client and upstream connections |
+| Public Jellyfin | Public DNS, Cloudflare, connector, selected origin, application | Retained publication model |
+| Security events | Wazuh agents and central components | WireGuard agent confirmed operating with relocated address |
+| Metrics | Prometheus, Grafana, PVE Exporter | Monitoring deployment and target scope tracked separately |
+| Backup/recovery | UrBackup, selected client data and retained jobs | Confirmed jobs/restores belong to the dated backup scope |
 
-Pi-hole serves configured VMs, containers, and VPN-origin queries. The eight LXC guests are one verified client group. Nextcloud has an additional resolver, while Core, Proxmox, stopped Odoo, and pfSense forwarding relationships have separate verification scope.
+## Service management and automation
 
-## Service management
+WireGuard and DuckDNS run on vm-infra-wireguard in Wireguard_VPN. Pi-hole runs natively on ct-infra-pihole. Other retained native services include cloudflared, UrBackup, Wazuh components, and Fail2Ban within their documented coverage. The [Docker inventory](../03-security/docker-networking.md) retains five recorded Docker hosts.
 
-Recorded native services include WireGuard, Pi-hole FTL, Step-CA, Node Exporter, cloudflared, UrBackup server/client, Wazuh components/agents, and Fail2Ban. The [Docker inventory](../03-security/docker-networking.md) covers the five Docker guests.
+[Ansible](../04-services/automation/ansible.md) deployed Teleport agents over the initial OpenSSH path. Subsequent execution authenticates through Teleport with a 12-hour certificate. The service-management playbook checks the current state, disables OpenSSH when running, and clearly reports the action.
 
-Autostart is recorded for VM100, VM101, VM102, CT104, CT105, CT106, CT107, and CT109. Autostart configuration and dependency-aware recovery sequencing are separate operational records.
+I confirmed that ssh.service and ssh.socket are inactive and their port 22 listeners are inactive on the agent-managed servers. Proxmox and pfSense are outside this agent deployment.
 
 ## Security operations
 
-| Activity | Operating purpose | Status |
+| Activity | Operating purpose | Current record |
 |---|---|---|
-| Updates and change management | Track software changes, affected service paths, and rollback/recovery requirements | Progressive updates reported, complete change history Not verified |
-| SSH hardening | Govern administrative authentication and source access | Verified across VMs and LXC guests |
-| PF and nftables maintenance | Keep routed and endpoint policy aligned with service roles | Configuration records, current behavior tests Not verified |
-| Fail2Ban | Log-driven abuse response | Active services, SSH jail/log source, ban action/backend and block/unban events Verified |
-| Wazuh and event analysis | Collect and evaluate security events | Components/agents verified, rule coverage and retention Not verified |
-| Notifications and monitoring | Surface selected events and infrastructure conditions | Usage reported, effective alerts/delivery Not verified |
-| DNS filtering | Resolve local names and apply Pi-hole blocking | Service and enabled blocking verified, lists/upstreams Not verified |
-| Administrative MFA | Require an additional factor on applicable interfaces | Proxmox and pfSense Implemented, reported, using PIN + MFA |
-| Certificate lifecycle | Maintain trust, expiry, and renewal | Proxy labels/CA service recorded, renewal results Not verified |
-| Backup and restoration | Preserve data and validate recoverability | Scheduling/selection/retention, successful jobs and restore tests Verified |
+| VPN policy | Authorize individual clients and destination services | Dedicated VLAN, original sources, least-privilege PF/nftables |
+| DNS policy | Admit authorized resolver clients | Host-address permissions on native Pi-hole LXC |
+| Administrative authentication | Centralize Linux server access | Teleport MFA with Google Authenticator |
+| Configuration management | Apply consistent service-state changes | Ansible via Teleport with 12-hour user certificate |
+| Event analysis | Collect and evaluate security events | Wazuh, with the relocated WireGuard agent operating |
+| Fail2Ban | Preserve the recorded service-protection history | Pre-Teleport service/jail/action/event baseline |
+| Monitoring | Observe hardware and service behavior | Prometheus, Grafana, PVE Exporter |
+| Hypervisor/firewall MFA | Protect separate administration | PIN + MFA, Implemented, reported |
+| Certificate lifecycle | Separate web TLS and administrative certificates | NPM HTTPS and Teleport user certificates |
+| Backup and restoration | Preserve selected data and validate recovery | Dated verification scope in the backup chapter |
 
 ## Logical recovery sequence
 
-**Status — Reference recovery sequence, with restoration tests Verified**
+1. Establish controlled administrative access and assess host/storage state.
+2. Restore Proxmox guest definitions and required storage attachments.
+3. Restore pfSense routing, bridge/VLAN relationships, and the VPN return route.
+4. Restore Pi-hole DNS and the WireGuard/DuckDNS endpoint as required.
+5. Restore NPM-local and Teleport, then confirm the agents' administration path.
+6. Restore the Ansible controller and a valid operational certificate for automation.
+7. Validate application mounts and data before application traffic resumes.
+8. Restore Wazuh and monitoring components for operational observation.
+9. Recover public publication after its application and local dependencies.
+10. Verify selected backup repositories, jobs, and applicable restore results.
 
-1. Establish controlled administrative access and assess the physical host and storage state.
-2. Recover or validate Proxmox, guest definitions, and required storage attachments.
-3. Bring up pfSense routing and confirm the required bridge/VLAN paths.
-4. Restore Core infrastructure services, especially DNS and any required VPN access.
-5. Validate application data mounts and database state before application traffic resumes.
-6. Bring up the security and metrics components needed for observation of the recovery.
-7. Recover NPM-local entries, certificates, and application upstream reachability.
-8. Recover public publication after the local application path is established.
-9. Verify backup repositories, retained jobs, and restore-test results before declaring recovery complete.
-
-The sequence describes recovery dependencies. The [backup assurance matrix](../06-backup-recovery/backups.md#backup-assurance) records the confirmed tests and the items classified as Not applicable to the stated scope.
+This is a dependency model. It identifies that Teleport administration requires its DNS/proxy/service path to be available. Detailed recovery entry points and commands remain private. [Backup assurance](../06-backup-recovery/backups.md#backup-assurance).
 
 ## Administrative resilience
 
-The planned management network separates administrative origins from ordinary traffic. A controlled alternate in-band ISP-LAN path is part of the resilience requirement. Recovery access details remain in private operational records. [Management design](../01-infrastructure/management-network.md).
+The dedicated management network remains [Planned](../01-infrastructure/management-network.md). Proxmox and pfSense retain separate administrative access. Controlled alternate in-band ISP-LAN recovery is a design requirement whose operational details remain private.
 
 ## Functional dependency view
 
 ```mermaid
 flowchart TB
     H["Host and storage"] --> V["Guest platform"]
-    V --> R["Routing and segment connectivity"]
-    R --> D["Configured DNS path"]
-    V --> A["Application data and database"]
-    D --> P["Internal proxy access"]
-    A --> P
-    P --> E["Public publication readiness"]
-    V --> S["Security and metrics components"]
-    V --> B["Backup components"]
+    V --> R["pfSense and segment connectivity"]
+    R --> D["Pi-hole DNS"]
+    R --> W["Dedicated WireGuard endpoint"]
+    D --> N["NPM-local"]
+    N --> T["Teleport remote administration"]
+    T --> A["Ansible controller"]
+    V --> S["Application data and services"]
+    N --> S
+    S --> E["Public publication readiness"]
+    V --> O["Security, metrics, and backup components"]
 ```

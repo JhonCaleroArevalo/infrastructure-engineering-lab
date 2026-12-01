@@ -2,11 +2,11 @@
 
 [Documentation index](../README.md)
 
-## Endpoint and transit roles
+## Dedicated VPN boundary
 
-vm-infra-core terminates the WireGuard transport and provides Linux forwarding. pfSense routes to other segments and maintains the VPN return route. Peer authentication, peer routing/AllowedIPs, Linux filtering, and PF authorization have distinct roles.
+vm-infra-wireguard terminates the VPN in VLAN 30, Wireguard_VPN. Pi-hole runs separately in VLAN 10. Traffic from VPN clients to other lab servers crosses the WireGuard VM's forwarding policy and the VLAN 30 ingress policy in pfSense.
 
-The recorded vm-infra-core policies are DROP on input, forward, and output. These policies coexist with ordered exceptions. Some peer-specific accepts precede internal-network drops in the supplied private records. Effective authorization must therefore be evaluated per peer and path.
+The WireGuard VM preserves the inner client's source address when forwarding to pfSense. No endpoint masquerade hides individual VPN clients from PF. I configured least-privilege rules in pfSense and nftables for this topology.
 
 ## Control path
 
@@ -14,18 +14,20 @@ The recorded vm-infra-core policies are DROP on input, forward, and output. Thes
 flowchart LR
     C["VPN client"] --> I["ISP destination forwarding"]
     I --> P["pfSense WAN policy and rdr"]
-    P --> V["vm-infra-core<br/>WireGuard transport input"]
-    V --> F["Decrypted inner packet<br/>Linux forward policy"]
-    F --> R["pfSense ingress policy<br/>when crossing VLANs"]
-    R --> A["Authorized destination service"]
+    P --> V["vm-infra-wireguard<br/>VLAN 30 · Wireguard_VPN"]
+    V --> F["Linux forward policy<br/>Original VPN source address"]
+    F --> R["pfSense VLAN 30 ingress policy"]
+    R --> A["Authorized service in another VLAN"]
 ```
 
-Locally addressed DNS traffic on vm-infra-core uses local input. Inner traffic to another host uses forward. The encrypted return transport uses the endpoint's local packet generation path.
+The public description covers routed access to other lab servers. Traffic addressed to the VPN endpoint itself uses local input; peer-to-peer tunnel traffic has its own endpoint forwarding context.
 
-## Authorization scope
+## Policy composition
 
-The [connectivity matrix](../02-networking/connectivity-matrix.md) identifies documented service relationships. It does not grant uniform access to every VPN peer. Cross-VLAN access reaches PF, while destinations on vm-infra-core's own VLAN can use a local layer-2 path.
+Peer authentication, AllowedIPs, Linux forwarding, PF authorization, and destination-host controls have separate responsibilities. A valid tunnel does not itself authorize every destination.
 
-Per-peer AllowedIPs, complete source exceptions, same-subnet peer isolation, and end-to-end authorization tests remain Not verified. The public edition summarizes control placement and keeps peer identities and operational allowlists private.
+Pi-hole's nftables policy uses individual host-address permissions for DNS resolution. Requests from the VPN zone reach its separate LXC through pfSense. Endpoint policies and routing preserve the response path through the WireGuard VM.
+
+Operational peer identities, address allowlists, and rule details remain private. The dedicated placement, preserved client addresses, and least-privilege policy changes are confirmed in the 30 November 2026 update.
 
 [VPN service](../04-services/connectivity/wireguard.md) · [Routing case study](../08-case-studies/vpn-routing.md)

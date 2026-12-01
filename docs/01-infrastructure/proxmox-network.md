@@ -31,7 +31,7 @@ flowchart TB
     B1 --- N["Native LAN<br/>vtnet1 gateway /24"]
     B1 --- V10["vtnet1.10 · Infrastructure /24"]
     B1 --- V20["vtnet1.20 · Applications /24"]
-    B1 --- V30["vtnet1.30 · ERP /24"]
+    B1 --- V30["vtnet1.30 · Wireguard_VPN /24"]
     B1 --- V40["vtnet1.40 · Internal proxy and metrics /24"]
     B1 --- V50["vtnet1.50 · Public-service segment /24"]
     R -. "Planned management attachment" .-> B2["vmbr2 · second physical link"]

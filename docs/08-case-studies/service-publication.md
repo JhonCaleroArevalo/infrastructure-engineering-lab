@@ -6,7 +6,7 @@
 
 jaclab uses Pi-hole for internal resolution, NPM-local for internal HTTPS entry points, pfSense for cross-zone routing, and separate cloudflared/NPM-public components for public-service delivery.
 
-The complete application/interface scope is in the [ten-entry proxy matrix](../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix). It includes Nextcloud, Jellyfin, Stirling-PDF, Grafana, UrBackup, Pi-hole, Wazuh Dashboard, Proxmox, and both proxy panels. The [access matrix](../02-networking/connectivity-matrix.md#client-access-scope) distinguishes internal, authorized VPN, and public paths.
+The application/interface scope is in the [proxy matrix](../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix). It includes Nextcloud, Jellyfin, Stirling-PDF, Grafana, UrBackup, Pi-hole, Wazuh Dashboard, Proxmox, both proxy panels, and the added Teleport entry. The [access matrix](../02-networking/connectivity-matrix.md#client-access-scope) distinguishes internal, authorized VPN, and public paths.
 
 ## Representative Packet Flow — Internal Resolution and Access to Jellyfin
 
@@ -14,7 +14,7 @@ The example selects `stream.andhomelab.duckdns.org`. The recorded local DNS dest
 
 1. The client queries its configured resolver. This path uses Pi-hole. A client selecting another resolver requires that resolver's corresponding answer.
 2. Pi-hole returns the local proxy destination.
-3. The client selects its route to NPM-local. A same-segment client can switch locally. A client in another subnet uses its configured gateway. A VPN client additionally uses its tunnel routes and vm-infra-core forwarding.
+3. The client selects its route to NPM-local. A same-segment client can switch locally. A client in another subnet uses its configured gateway. A VPN client additionally uses its tunnel routes and vm-infra-wireguard forwarding.
 4. Any crossed pfSense boundary evaluates the relevant ingress policy and state. Receiver-side rules and Docker publication apply at the proxy guest.
 5. NPM-local receives the client connection and selects the requested host. Its recorded entry carries a Let's Encrypt certificate label.
 6. TLS terminates on the client-facing proxy connection. The configured upstream uses HTTP toward Jellyfin's service port.

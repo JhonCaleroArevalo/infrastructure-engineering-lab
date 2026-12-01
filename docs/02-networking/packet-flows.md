@@ -9,7 +9,7 @@ The [connectivity matrix](connectivity-matrix.md) covers communication classes a
 | Traffic context | Source processing | Routed transit | Destination processing |
 |---|---|---|---|
 | Locally generated Linux traffic | Local routing and output hook in the originating namespace | pfSense when crossing VLANs | Input hook for local delivery |
-| Traffic forwarded by a Linux router | Prerouting, route lookup, forward, postrouting | vm-infra-core for VPN transit, then pfSense as required | Input at the final endpoint |
+| Traffic forwarded by a Linux router | Prerouting, route lookup, forward, postrouting | vm-infra-wireguard for VPN transit, then pfSense for other server segments | Input at the final endpoint |
 | Same-VLAN guest traffic | Endpoint networking | Virtual layer-2 switching | Endpoint controls |
 | Docker-published service | Publication mode and namespace determine the host path | DNAT/forwarding or a userland proxy | Container endpoint and its own namespace |
 | Reverse-proxy request | Client connection to proxy, then a separate upstream connection | Routing on each connection independently | Application upstream |
@@ -27,17 +27,17 @@ A Nextcloud process querying Pi-hole illustrates native-process communication be
 5. `vmbr1` switches the frame within the Applications VLAN to the corresponding pfSense interface.
 6. pfSense receives the packet on the application VLAN interface.
 7. PF processes the applicable state and policy context. For a new connection, the matching interface policy must admit the destination service. Routing selects Infrastructure.
-8. pfSense transmits on the infrastructure VLAN and the bridge delivers the frame to vm-infra-core.
-9. vm-infra-core applies its input policy before Pi-hole receives the query.
+8. pfSense transmits on the infrastructure VLAN and the bridge delivers the frame to ct-infra-pihole.
+9. ct-infra-pihole applies its input policy before Pi-hole receives the query.
 10. Pi-hole generates a reply through local output. The destination gateway and PF state provide the routed return to Applications.
 
 This representative trace uses the documented application-to-DNS relationship. The complete DNS-client scope is in the [resolver matrix](../04-services/dns-pihole.md#resolver-coverage).
 
 ## B — Representative Packet Flow — Linux Forwarding
 
-For a decrypted WireGuard packet addressed to another host, vm-infra-core routes the inner packet through its forward path. The outer UDP transport is delivered locally to the VPN endpoint. A query addressed to Pi-hole on vm-infra-core instead uses local input, followed by local output for the response.
+For a decrypted WireGuard packet addressed to another host, vm-infra-wireguard routes the inner packet through its forward path. The outer UDP transport is delivered locally to the VPN endpoint. A query addressed to Pi-hole follows this routed path to ct-infra-pihole, whose input hook handles delivery to the native DNS service.
 
-A forwarded inner packet and a locally generated encrypted transport packet have distinct hook paths. The core VM's output policy therefore cannot stand in for its forward policy. The [control matrix](../03-security/controls-matrix.md) records the applicable chain policies.
+A forwarded inner packet and a locally generated encrypted transport packet have distinct hook paths. The WireGuard VM's output policy therefore cannot stand in for its forward policy. The [control matrix](../03-security/controls-matrix.md) records the applicable chain policies.
 
 ## C — Representative Packet Flow — VPN to an Internal Service
 
@@ -46,14 +46,14 @@ sequenceDiagram
     participant C as Authorized VPN client
     participant I as ISP router
     participant P as pfSense
-    participant V as vm-infra-core
+    participant V as vm-infra-wireguard
     participant S as Service in another VLAN
     C->>I: Encrypted WireGuard transport
     I->>P: Forward to firewall WAN
     P->>V: Recorded destination forwarding
     V->>V: Local transport input and decryption
     V->>P: Inner packet through forward policy
-    P->>S: VLAN ingress policy and destination routing
+    P->>S: VLAN 30 ingress policy and destination routing
     S-->>P: Reply via service-subnet gateway
     P-->>V: Specific VPN return route
     V-->>C: Encrypted return through transport state
@@ -63,9 +63,9 @@ The diagram is a logical authorized-flow trace. Per-peer rules and destination s
 
 ## D — Representative Packet Flow — VPN to Internet
 
-For a full-tunnel profile, the client sends Internet destinations through WireGuard. vm-infra-core forwards the decrypted packet to pfSense. pfSense uses its WAN route and recorded VPN-source NAT. The ISP router then performs its external NAT.
+For a full-tunnel profile, the client sends Internet destinations through WireGuard. vm-infra-wireguard forwards the decrypted packet to pfSense. pfSense uses its WAN route and recorded VPN-source NAT. The ISP router then performs its external NAT.
 
-The reply follows translation state back to pfSense, the route to the VPN subnet through vm-infra-core, and the encrypted transport to the client. The two incoming destination-forwarding steps for the outer tunnel and the two outgoing source-NAT boundaries for inner Internet traffic serve different paths.
+The reply follows translation state back to pfSense, the route to the VPN subnet through vm-infra-wireguard, and the encrypted transport to the client. The two incoming destination-forwarding steps for the outer tunnel and the two outgoing source-NAT boundaries for inner Internet traffic serve different paths.
 
 ## E — Representative Packet Flow — Internal Reverse Proxy
 

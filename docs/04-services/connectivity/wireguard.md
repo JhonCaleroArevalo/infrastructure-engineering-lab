@@ -2,24 +2,27 @@
 
 [Service catalog](../service-catalog.md) · [Documentation index](../../README.md)
 
-WireGuard runs on vm-infra-core in Infrastructure and terminates the recorded `10.1.0.0/24` client subnet. The endpoint, listener, enabled IPv4 forwarding, and routing relationship with pfSense are Verified in the supplied consolidation.
+vm-infra-wireguard, guest ID 100, runs WireGuard and DuckDNS in VLAN 30, Wireguard_VPN. Its allocation is two vCPUs, 1 GiB RAM, and a 32 GiB system disk. The former consolidated infrastructure role has been replaced by a dedicated VPN role.
 
 ## Deployment roles
 
-| Role | Recorded implementation |
+| Role | Implementation |
 |---|---|
-| Encrypted transport endpoint | vm-infra-core |
-| Internal transit interface | Infrastructure interface on vm-infra-core |
-| Routed service gateway | pfSense Infrastructure gateway |
-| Return next hop from pfSense | vm-infra-core for the WireGuard client prefix |
-| Admission controls | Endpoint nftables and applicable PF rules |
-
-The public edition redacts peer keys, endpoints, identities, and source exceptions. Client-specific AllowedIPs, DNS profiles, and effective permissions remain Not verified as a complete fleet inventory.
+| Encrypted transport endpoint | vm-infra-wireguard |
+| VPN client subnet | 10.1.0.0/24 retained from the existing configuration |
+| Server-side segment | VLAN 30 · Wireguard_VPN |
+| Routed service gateway | pfSense VLAN 30 gateway |
+| Return next hop from pfSense | Relocated WireGuard endpoint |
+| Dynamic public-address updater | DuckDNS on vm-infra-wireguard |
+| Admission controls | Least-privilege endpoint nftables and PF rules |
+| Security monitoring | Wazuh Agent working with the new address |
 
 ## Traffic behavior
 
-Traffic addressed to vm-infra-core is delivered locally. Traffic for another destination follows Linux forwarding and the selected route. Cross-VLAN transit then reaches pfSense.
+Port forwarding and the pfSense static return route were updated for the endpoint's relocation. Linux forwards client packets toward pfSense without masquerading their source addresses. PF can therefore authorize traffic by VPN client address.
 
-Full-tunnel profiles additionally use pfSense WAN NAT and ISP-router NAT for Internet destinations. The [VPN case study](../../08-case-studies/vpn-routing.md) follows both directions.
+Access to the other lab servers crosses pfSense because the VPN endpoint occupies its own VLAN. Locally addressed traffic and tunnel-peer forwarding have separate endpoint processing paths.
 
-[VPN policy](../../03-security/vpn-security.md) · [DDNS](duckdns.md)
+My operational confirmations of 30 November 2026 establish this placement and behavior. Peer keys, endpoints, identities, AllowedIPs inventories, and exact allowlists remain private.
+
+[VPN case study](../../08-case-studies/vpn-routing.md) · [VPN policy](../../03-security/vpn-security.md) · [DuckDNS](duckdns.md)

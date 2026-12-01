@@ -11,13 +11,13 @@ NPM-local runs on [ct-infra-npm, CT106](../01-infrastructure/containers/ct-infra
 | Deployment | Verified Docker component | Verified Docker component |
 | Guest bindings in baseline | Web, TLS, and panel publication on guest IPv4 bindings | Publication bound to its designated guest address |
 | Intended clients | Authorized internal and VPN clients | Authorized public-service ingress |
-| Proxy Host evidence | Ten entries in supplied interface record | Complete configuration Not verified |
+| Proxy Host evidence | Ten baseline entries plus confirmed Teleport entry | Complete configuration Not verified |
 | Upstream authorization | Multiple application and administrative backends | Jellyfin service permission verified in PF |
 | Wazuh agent | Verified | Not verified |
 
 ## Internal proxy access matrix
 
-The names ending in `.example` are explicitly anonymized representations of administrative or nonessential operational names. The real naming zone is `andhomelab.duckdns.org`. The following table covers all ten recorded NPM-local entries.
+The names ending in `.example` are explicitly anonymized representations of administrative or nonessential operational names. The real naming zone is `andhomelab.duckdns.org`. The following table retains the ten baseline entries and adds the confirmed Teleport administrative entry. Operational names stay anonymized.
 
 | Application or interface | Public documentation name | Upstream role/protocol | Entry status |
 |---|---|---|---|
@@ -26,13 +26,15 @@ The names ending in `.example` are explicitly anonymized representations of admi
 | Stirling-PDF | `pdf.internal-service.example` | PDF application, HTTP | Verified |
 | Grafana | `metrics.internal-service.example` | Metrics dashboard, HTTP | Verified |
 | UrBackup | `backup.internal-service.example` | Backup web interface, HTTP | Verified |
-| Pi-hole | `dns-admin.internal-service.example` | DNS web interface, HTTPS configured | Verified entry |
+| Pi-hole | `dns-admin.internal-service.example` | Native resolver web interface, HTTPS administrative entry | Dedicated LXC placement confirmed 30 November 2026 |
 | Wazuh Dashboard | `security.internal-service.example` | Security dashboard, effective upstream scheme Not verified | Entry recorded |
 | Proxmox | `hypervisor.internal-service.example` | Hypervisor administration, HTTPS configured | Verified entry |
 | NPM-local panel | `proxy-local.internal-service.example` | Internal proxy panel, HTTP | Verified |
 | NPM-public panel | `proxy-public.internal-service.example` | Public proxy panel, HTTP | Verified |
 
-The direct pfSense DNS record is outside these ten proxy entries. The source interface displays Let's Encrypt labels on all ten entries. Access `Public` and status `Online` are fields displayed by NPM. End-to-end reachability results remain Not verified.
+The direct pfSense DNS record is outside the baseline proxy entries. The source interface displays Let's Encrypt labels on all ten entries. Access `Public` and status `Online` are fields displayed by NPM. End-to-end reachability results remain Not verified.
+
+The Teleport entry carries connections initiated by enrolled agents and the Ansible controller. It is an administrative access path, not an additional public Jellyfin publication. [Teleport](security/teleport.md).
 
 ## Connection processing
 

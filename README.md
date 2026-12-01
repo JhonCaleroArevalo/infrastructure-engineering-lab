@@ -6,7 +6,7 @@ A professional infrastructure engineering portfolio documenting the architecture
 
 ## Project
 
-I run jaclab on a Lenovo ThinkStation P300 using Proxmox VE, a virtualized pfSense router, Linux virtual machines, and unprivileged LXC containers. The design separates infrastructure services, applications, ERP, internal reverse proxying, and public service delivery into dedicated network segments.
+I run jaclab on a Lenovo ThinkStation P300 using Proxmox VE, a virtualized pfSense router, Linux virtual machines, and LXC containers. The design separates infrastructure services, applications, a dedicated VPN zone, internal reverse proxying, and public service delivery into dedicated network segments.
 
 The documentation follows traffic across bridges, routing tables, stateful filtering, Linux network namespaces, and application upstream connections. Representative packet flows reference complete service and control matrices.
 
@@ -15,12 +15,12 @@ The documentation follows traffic across bridges, routing tables, stateful filte
 | Area | Implementation | Documentation |
 |---|---|---|
 | Network architecture | Native LAN, five operational VLANs, static routes, aggregate discard route, and WAN NAT | [Virtual network](docs/01-infrastructure/proxmox-network.md) · [Routing](docs/02-networking/routing-nat.md) |
-| Virtualization | Four KVM VMs and eight unprivileged LXC containers with workload-specific resources and storage | [Proxmox inventory](docs/01-infrastructure/proxmox-inventory.md) |
+| Virtualization | Three KVM VMs and eleven LXC containers with workload-specific resources and storage | [Proxmox inventory](docs/01-infrastructure/proxmox-inventory.md) |
 | Segmentation | pfSense interface policies and role-based service access | [Connectivity matrix](docs/02-networking/connectivity-matrix.md) |
 | Remote access | WireGuard on a Linux VM, routed client traffic, and an explicit return path through pfSense | [VPN case study](docs/08-case-studies/vpn-routing.md) |
-| Host security | nftables across the ten running Linux guests, Fail2Ban, and selected Wazuh agents | [Control coverage](docs/03-security/controls-matrix.md) |
+| Host security | Least-privilege pfSense/nftables policies, Teleport server access, Fail2Ban baseline, and Wazuh | [Control coverage](docs/03-security/controls-matrix.md) |
 | Container networking | Five Docker deployments with distinct publication and filtering contexts | [Docker networking](docs/03-security/docker-networking.md) |
-| Service delivery | Pi-hole, DuckDNS, Nginx Proxy Manager (internal and public), TLS, Step-CA, and Cloudflare Tunnel | [Service catalog](docs/04-services/service-catalog.md) |
+| Service delivery | Pi-hole, DuckDNS, Nginx Proxy Manager (internal and public), TLS and Cloudflare Tunnel | [Service catalog](docs/04-services/service-catalog.md) |
 | Observability and recovery | Prometheus, Grafana, exporters, application persistence, and UrBackup components | [Operations](docs/07-operations/operations.md) · [Storage](docs/06-backup-recovery/backups.md) |
 
 ## Architecture
@@ -33,14 +33,14 @@ flowchart TB
         PF --- LAN["vtnet1 · LAN/trunk vNIC"]
         LAN --- B["vmbr1 · VLAN-aware internal bridge"]
         B --- NATIVE["Native LAN<br/>10.0.0.1/24 gateway"]
-        B --- I["VLAN 10 · Infrastructure<br/>WireGuard · Pi-hole · Step-CA<br/>Wazuh · UrBackup"]
+        B --- I["VLAN 10 · Infrastructure<br/>Pi-hole · Teleport · Ansible<br/>Wazuh · UrBackup"]
         B --- A["VLAN 20 · Applications<br/>Nextcloud · Jellyfin · Stirling-PDF"]
-        B --- E["VLAN 30 · ERP<br/>Odoo VM"]
+        B --- E["VLAN 30 · Wireguard_VPN<br/>vm-infra-wireguard · DuckDNS"]
         B --- L["VLAN 40 · Internal services<br/>NPM-local · Prometheus · Grafana"]
         B --- D["VLAN 50 · Public-service segment<br/>cloudflared · NPM-public"]
         PF -. "Planned third vNIC path" .-> M["vmbr2 · dedicated management link"]
     end
-    V["WireGuard client subnet"] --- I
+    V["WireGuard client subnet"] --- E
     C["Administrative computer"] -. "Planned · untagged physical link" .-> M
 ```
 
@@ -52,7 +52,7 @@ The WAN, native LAN, and VLAN interfaces have separate routing roles. The intern
 |---|---|
 | Host | Lenovo ThinkStation P300, Xeon E3-1226 v3, four cores and four threads, approximately 20 GB RAM |
 | Virtualization | Proxmox VE with QEMU/KVM and LXC |
-| Guests | Four VMs, three running, and eight running LXC containers at the recorded snapshot |
+| Guests | Three VMs and eleven LXC containers in the 30 November 2026 inventory |
 | Routing | Virtualized pfSense, PF, static routing, and WAN NAT |
 | Storage | Hypervisor system storage, application storage, dedicated Nextcloud data disk, and backup volume |
 | Management | Current shared ISP-side administrative connectivity and a planned dedicated management segment |
@@ -62,12 +62,16 @@ The WAN, native LAN, and VLAN interfaces have separate routing roles. The intern
 | Function | Services |
 |---|---|
 | Connectivity | [WireGuard](docs/04-services/connectivity/wireguard.md), [DuckDNS](docs/04-services/connectivity/duckdns.md), and [Pi-hole](docs/04-services/dns-pihole.md) |
-| Applications | [Nextcloud](docs/04-services/applications/nextcloud.md), [Odoo ERP](docs/04-services/applications/odoo.md), and [Stirling-PDF](docs/04-services/applications/stirling-pdf.md) |
+| Applications | [Nextcloud](docs/04-services/applications/nextcloud.md) and [Stirling-PDF](docs/04-services/applications/stirling-pdf.md) |
 | Media | [Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr, qBittorrent, and FlareSolverr](docs/04-services/media/jellyfin.md) |
 | Security | [Wazuh and Telegram notification design](docs/04-services/security/wazuh.md), [SSH](docs/03-security/ssh-access.md), and [Fail2Ban](docs/03-security/fail2ban.md) |
-| Monitoring | [Prometheus, Grafana, PVE Exporter, and Node Exporter](docs/05-observability/monitoring.md) |
-| Publication and PKI | [NPM-local and NPM-public](docs/04-services/reverse-proxy-publication.md), [Cloudflare Tunnel](docs/04-services/cloudflare-tunnel.md), and [Step-CA](docs/04-services/pki-tls.md) |
+| Monitoring | [Prometheus, Grafana, and PVE Exporter](docs/05-observability/monitoring.md) |
+| Publication and TLS | [NPM-local and NPM-public](docs/04-services/reverse-proxy-publication.md), [Cloudflare Tunnel](docs/04-services/cloudflare-tunnel.md) and [TLS lifecycle](docs/04-services/pki-tls.md) |
 | Backup | [UrBackup Server and Client](docs/06-backup-recovery/backups.md) |
+
+## Controlled administration and automation
+
+[Teleport](docs/04-services/security/teleport.md) provides agent-based server access through the internal HTTPS proxy, with Google Authenticator MFA. [Ansible](docs/04-services/automation/ansible.md) deployed the agents and now executes playbooks through Teleport using a 12-hour user certificate. OpenSSH service and socket activation are disabled on the managed Linux servers. Proxmox and pfSense retain separate administration.
 
 ## Engineering case studies
 
@@ -85,6 +89,6 @@ Each LXC has an [individual workload record](docs/01-infrastructure/proxmox-inve
 
 ## Documentation status
 
-The technical baseline was consolidated on **17 November 2026** and reviewed on **18 November 2026**, with subsequent operational confirmations. **Verified** includes recorded observations and checks I have confirmed in operation. **Implemented** identifies reported deployment with its verification scope. **Planned** identifies future architecture. **Not verified** identifies claims requiring additional records.
+The technical baseline was consolidated on **17 November 2026** and reviewed on **18 November 2026**, and updated for the topology confirmed on **30 November 2026**. **Verified** includes recorded observations and checks I have confirmed in operation. **Implemented** identifies reported deployment with its verification scope. **Planned** identifies future architecture. **Not verified** identifies claims requiring additional records.
 
 This public edition uses functional labels for operational host addresses and anonymizes administrative hostnames. The [documentation scope](docs/07-operations/documentation-scope.md) defines the status model and disclosure conventions.

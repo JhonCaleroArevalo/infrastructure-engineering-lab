@@ -10,7 +10,7 @@ Agent, registration, dashboard, and API listeners are recorded. Indexer listener
 
 | Agent location | Role |
 |---|---|
-| vm-infra-core — VM100 | Infrastructure and VPN endpoint |
+| vm-infra-wireguard — guest ID 100 | Dedicated VPN endpoint in VLAN 30 |
 | vm-app-nextcloud — VM102 | Application guest |
 | ct-app-jellyfin — CT104 | Media and Docker host |
 | ct-infra-npm — CT106 | Internal reverse proxy |

@@ -4,7 +4,7 @@
 
 ## Deployment and scope
 
-[ct-infra-dashboard, CT109](../01-infrastructure/containers/ct-infra-dashboard.md) runs Prometheus, Grafana Enterprise, and PVE Exporter in Docker on Debian. vm-infra-core runs Node Exporter as a systemd service. These components are Verified in the supplied records.
+[ct-infra-dashboard, CT109](../01-infrastructure/containers/ct-infra-dashboard.md) runs Prometheus, Grafana Enterprise, and PVE Exporter in Docker on Debian. These components retain their supplied deployment records. The current stack description follows the 30 November 2026 service scope.
 
 I use the stack for CPU, memory, storage utilization, and Proxmox I/O delay. Exact targets, scrape configuration, Grafana data sources, queries, collection intervals, retention, and alert rules are Not verified.
 
@@ -13,7 +13,6 @@ I use the stack for CPU, memory, storage utilization, and Proxmox I/O delay. Exa
 | Prometheus | Guest service listener | Time-series collection component |
 | Grafana Enterprise | Guest dashboard listener, internal proxy entry | Metrics visualization component |
 | PVE Exporter | Guest-loopback listener | Proxmox exporter component |
-| Node Exporter | vm-infra-core service listener | System exporter component |
 
 ## Functional monitoring model
 
@@ -28,7 +27,7 @@ The loopback binding of PVE Exporter must be reconciled with the actual scrape n
 
 ## Service access and operations
 
-Grafana is one of the ten recorded NPM-local Proxy Hosts. Its administrative name is anonymized in the public [proxy matrix](../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix).
+Grafana is one of the baseline NPM-local Proxy Hosts. Its administrative name is anonymized in the public [proxy matrix](../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix).
 
 Monitoring operations distinguish service uptime, reachable targets, query results, and notification delivery. Wazuh provides the separately documented security-event collection components. [Wazuh](../04-services/security/wazuh.md).
 

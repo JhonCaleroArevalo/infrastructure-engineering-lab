@@ -2,13 +2,22 @@
 
 [Documentation index](../README.md)
 
+## Current endpoint and administrative controls
+
+| Component | Current control | Confirmation |
+|---|---|---|
+| vm-infra-wireguard | Dedicated VLAN 30, preserved client sources, least-privilege PF/nftables | 30 November 2026 |
+| ct-infra-pihole | Native resolver, host-address DNS permissions in nftables | 30 November 2026 |
+| Agent-managed Linux servers | Teleport agents, OpenSSH service/socket and port 22 inactive | Verified by operational confirmation |
+| Teleport | Google Authenticator MFA | Implemented, reported |
+| Ansible | Teleport integration with a 12-hour user certificate | Implemented, reported |
+
 ## Recorded host coverage
 
-nftables rulesets and active Fail2Ban services are documented across all ten running Linux guests. The policies below refer specifically to the recorded `inet filter` chains. They describe one part of each host's network processing.
+The following retained policies describe the 17 November inet filter baseline for unchanged workloads. Current VPN and DNS policies are described above; no inherited chain-default values are assigned to the relocated VPN endpoint or new guests.
 
 | System | Segment | nftables record | input | forward | output | Filtering context |
 |---|---|---|---|---|---|---|
-| VM100 — vm-infra-core | Infrastructure | Verified | DROP | DROP | DROP | VPN transit, DNS, CA, and local services |
 | VM102 — vm-app-nextcloud | Applications | Verified | DROP | Not verified | ACCEPT | Native web stack and local data services |
 | CT104 — ct-app-jellyfin | Applications | Verified | DROP | ACCEPT | DROP | Docker also has recorded iptables forwarding policy and chains |
 | CT105 — ct-infra-wazuh | Infrastructure | Verified | DROP | Not verified | DROP | Wazuh service and local backend processing |
@@ -21,9 +30,11 @@ nftables rulesets and active Fail2Ban services are documented across all ten run
 
 CT104's recorded iptables FORWARD policy is DROP with Docker jumps. CT111 has an additional output chain with DROP policy. Combined results depend on hook ordering and matching rules. The public matrix preserves these distinctions without publishing the operational rulesets.
 
-VM101 uses PF on FreeBSD. VM103 was stopped in the inventory snapshot. SSH hardening is Verified across the VM/LXC fleet. Other guest controls on VM103 and the DDNS updater's security configuration retain their separate verification scope.
+VM101 uses PF on FreeBSD. Current agent enrollment excludes this firewall and the Proxmox hypervisor.
 
-## Fail2Ban and Wazuh
+## Fail2Ban and Wazuh baseline
+
+Fail2Ban service/jail verification belongs to the pre-Teleport administration model. Wazuh on vm-infra-wireguard is confirmed working after the address change.
 
 | System group | Fail2Ban service | Wazuh role |
 |---|---|---|
@@ -37,7 +48,7 @@ Wazuh records four remote agents and a local server entry. Module enablement, ev
 
 | Control | Implementation status | Verification status |
 |---|---|---|
-| SSH hardening | Implemented | Verified across VMs and LXC guests |
+| Linux administrative access | Teleport agents | OpenSSH service/socket and port 22 inactive |
 | Kernel maintenance | Implemented, reported progressive updates | Snapshot versions recorded privately, present patch completeness Not verified |
 | Proxmox guest firewall flag | Configured on LXC vNICs | Global, node, and guest enforcement Not verified |
 | Proxmox administrative MFA | Implemented, reported | Current access uses PIN + MFA |

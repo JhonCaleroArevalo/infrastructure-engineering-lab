@@ -16,16 +16,17 @@ The media bind mount and the backup-repository volume share a physical storage d
 
 ## UrBackup deployment
 
-[ct-infra-urbackup, CT110](../01-infrastructure/containers/ct-infra-urbackup.md) runs UrBackup Server on Ubuntu. Backup coverage includes vm-app-nextcloud and vm-infra-core (deb1 / CORE). The deployment records include the Nextcloud client service, mounted backup volume, and its PF communication permission. I also confirm backup coverage for Core.
+[ct-infra-urbackup, CT110](../01-infrastructure/containers/ct-infra-urbackup.md) runs UrBackup Server on Ubuntu. The retained application-client record covers vm-app-nextcloud, its mounted backup volume, and its PF communication permission. Backup membership is maintained independently for the revised topology.
 
 The internal proxy has an UrBackup web-interface entry. Its operational hostname and backend address are redacted. [Proxy access matrix](../04-services/reverse-proxy-publication.md#internal-proxy-access-matrix).
 
 ## Backup assurance
 
+The job and restoration confirmations below refer to the 18 November 2026 backup scope. New workloads receive their own backup selection and recovery scope.
+
 | Subject | Status |
 |---|---|
 | Server and Nextcloud client active | Verified |
-| Core backup coverage — vm-infra-core (deb1 / CORE) | Verified |
 | Backup volume mounted with service ownership | Verified |
 | Server-to-client authorization in PF | Verified |
 | Job schedule, selection, and backup retention | Verified |

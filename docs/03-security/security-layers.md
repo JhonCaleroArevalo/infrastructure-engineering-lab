@@ -10,9 +10,10 @@ The network design uses PF for routed boundaries, nftables for Linux endpoints a
 |---|---|---|
 | Virtual switching | VLAN membership and layer-2 delivery | VLAN-aware internal bridge and guest tags |
 | pfSense/PF | Routed ingress policy, connection state, NAT | WAN, native LAN, and five operational VLAN interfaces |
-| Linux nftables | Local input/output or forwarded traffic | Ten running Linux guests with host-specific policies |
+| Linux nftables | Local input/output or forwarded traffic | Recorded host policies plus current least-privilege VPN and DNS rules |
 | Docker networking | Published ports, namespace transit, bridge connectivity | Five recorded Docker deployments |
 | Reverse proxy | Requested host, TLS termination, selected upstream | Separate NPM-local and NPM-public instances |
+| Administrative access | Agent-initiated Teleport connections, MFA, short-lived certificates | OpenSSH service/socket inactive on managed servers |
 | Application | User/session authorization and service behavior | Per-service configuration, verification scope varies |
 | Detection | Events, agents, notifications | Wazuh and active Fail2Ban services |
 
